@@ -3,12 +3,12 @@
 format = """
 $os\
 $username$hostname\
-[](bg:blue_mid fg:arch_blue)\
+[](bg:slate fg:sky)\
 $directory\
-[](fg:blue_mid bg:blue_dark)\
+[](fg:slate bg:navy)\
 $git_branch\
 $git_status\
-[](fg:blue_dark bg:midnight_mid)\
+[](fg:navy bg:midnight_mid)\
 $c\
 $rust\
 $python\
@@ -24,23 +24,23 @@ $time\
 [ ](fg:midnight)\
 \n$character"""
 
-palette = 'arch_gradient'
+palette = 'rootloops'
 
-[palettes.arch_gradient]
-arch_blue = '#1793d1'
-blue_mid = '#0074ae'
-blue_dark = '#394260'
-midnight_mid = '#212736'
-midnight = '#1d2230'
-text_dark = '#090c0c'
-text_light = '#e3e5e5'
-text_accent = '#769ff0'
-text_muted = '#a0a9cb'
-separator = '#a3aed2'
+[palettes.rootloops]
+sky = '#6b9bd9'
+slate = '#4b5987'
+navy = '#2b3554'
+midnight_mid = '#212a45'
+midnight = '#192036'
+text_dark = '#192036'
+text_light = '#cdd5eb'
+text_accent = '#88b1e5'
+text_muted = '#909fcc'
+separator = '#909fcc'
 
 [os]
 format = "[ $symbol ]($style)"
-style = "bg:arch_blue fg:text_light"
+style = "bg:sky fg:text_dark"
 disabled = false
 
 [os.symbols]
@@ -66,18 +66,18 @@ RedHatEnterprise = "󱄛"
 
 [username]
 show_always = true
-style_user = "bg:arch_blue fg:text_light"
-style_root = "bg:arch_blue fg:text_light"
+style_user = "bg:sky fg:text_dark"
+style_root = "bg:sky fg:text_dark"
 format = '[$user]($style)'
 
 [hostname]
 ssh_only = false
 format = "[@$hostname ]($style)"
-style = "bg:arch_blue fg:text_light"
+style = "bg:sky fg:text_dark"
 disabled = false
 
 [directory]
-style = "fg:text_light bg:blue_mid"
+style = "fg:text_light bg:slate"
 format = "[ $path ]($style)"
 truncation_length = 2
 truncate_to_repo = false
@@ -92,12 +92,12 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = ""
-style = "bg:blue_dark"
-format = '[[ $symbol $branch ](fg:text_accent bg:blue_dark)]($style)'
+style = "bg:navy"
+format = '[[ $symbol $branch ](fg:text_accent bg:navy)]($style)'
 
 [git_status]
-style = "bg:blue_dark"
-format = '[[($all_status$ahead_behind )](fg:text_accent bg:blue_dark)]($style)'
+style = "bg:navy"
+format = '[[($all_status$ahead_behind )](fg:text_accent bg:navy)]($style)'
 
 [nodejs]
 symbol = ""
@@ -161,5 +161,5 @@ style = "bg:midnight"
 format = '[[ $time ](fg:text_muted bg:midnight)]($style)'
 
 [character]
-success_symbol = '[>](arch_blue)'
-error_symbol = '[>](arch_blue)'
+success_symbol = '[>](sky)'
+error_symbol = '[>](sky)'
