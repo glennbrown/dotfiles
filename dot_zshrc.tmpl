@@ -1,4 +1,5 @@
 # .zshrc
+# @Author Glenn Brown
 
 setopt prompt_subst						# enable command substitution in prompt
 setopt interactivecomments		# allow comments in interactive mode
@@ -80,9 +81,15 @@ case "$TERM" in
 esac
 
 # Command completion
+{{ if eq .chezmoi.os "darwin" -}}
 if [ -d "$HOMEBREW_PREFIX/share/zsh-completions" ]; then
     FPATH=$HOMEBREW_PREFIX/share/zsh-completions:$FPATH
 fi
+{{ else -}}
+if [ -d "/usr/local/share/zsh-completions" ]; then
+    FPATH=/usr/local/share/zsh-completions:$FPATH
+fi
+{{ end -}}
 
 # Orbstack
 if [ -f $HOME/.orbstack/shell/init.zsh ]; then
@@ -107,9 +114,14 @@ compinit
 bindkey -e
 # End of lines configured by zsh-newuser-install
 
+# set variable identifying the chroot you work in (used in the prompt below)
+if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+    debian_chroot=$(cat /etc/debian_chroot)
+fi
+
 # set a fancy prompt (non-color, unless we know we "want" color)
 case "$TERM" in
-    xterm-color|*-256color) color_prompt=yes;;
+    xterm*|rxvt*) color_prompt=yes;;
 esac
 
 # uncomment for a colored prompt, if the terminal has the capability; turned
@@ -130,44 +142,71 @@ fi
 
 # Prompt, this maybe overridden by starship later
 if [ "$color_prompt" = yes ]; then
-    PROMPT='%B%F{green}%n@%m%f%b:%B%F{blue}%~%f%b$ '
+    PROMPT='${debian_chroot:+($debian_chroot)}%B%F{green}%n@%m%f%b:%B%F{blue}%~%f%b$ '
     RPROMPT='${vcs_info_msg_0_}'
 else
-    PROMPT='%n@%m:%~$ '
+    PROMPT='${debian_chroot:+($debian_chroot)}%n@%m:%~$ '
     RPROMPT=''
 fi
 unset color_prompt force_color_prompt
 
+{{ if eq .chezmoi.os "darwin" -}}
 # Homebrew command-not-found
-HOMEBREW_COMMAND_NOT_FOUND_HANDLER="$(brew --repository)/Library/Homebrew/command-not-found/handler.sh"
-if [ -f "$HOMEBREW_COMMAND_NOT_FOUND_HANDLER" ]; then
-  source "$HOMEBREW_COMMAND_NOT_FOUND_HANDLER";
+if [ -f "$HOMEBREW_REPOSITORY/Library/Homebrew/command-not-found/handler.sh" ]; then
+  source "$HOMEBREW_REPOSITORY/Library/Homebrew/command-not-found/handler.sh"
 fi
+{{ else -}}
+# PackageKit command-not-found
+if [ -f /etc/zsh_command_not_found ]; then
+  source /etc/zsh_command_not_found
+fi
+{{ end -}}
 
-# Allow history search via up/down keys.
-if [ -f "$HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh" ]; then
-  source $HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+# Allow history search via up/down keys
+{{ if eq .chezmoi.os "darwin" -}}
+_hss="$HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh"
+if [ -f "$_hss" ]; then
+  source "$_hss"
   bindkey "^[[A" history-substring-search-up
   bindkey "^[[B" history-substring-search-down
 fi
+unset _hss
+{{ else -}}
+zplug "zsh-users/zsh-history-substring-search", \
+  hook-load:'bindkey "^[[A" history-substring-search-up; bindkey "^[[B" history-substring-search-down'
+{{ end -}}
 
 # Autosuggestions based on history
-if [ -f "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
-  source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-fi
+{{ if eq .chezmoi.os "darwin" -}}
+_zsh_autosuggest="$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+{{ else -}}
+_zsh_autosuggest=/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+{{ end -}}
+[ -f "$_zsh_autosuggest" ] && source "$_zsh_autosuggest"
+unset _zsh_autosuggest
 
 # Enable color support of ls, less and man
-if [ -x $HOMEBREW_PREFIX/bin/gdircolors ]; then
-    test -r ~/.dircolors && eval "$(gdircolors -b ~/.dircolors)" || eval "$(gdircolors -b)"
-    # MacOS support
+{{ if eq .chezmoi.os "darwin" -}}
+_dircolors="$HOMEBREW_PREFIX/bin/gdircolors"
+{{ else -}}
+_dircolors=/usr/bin/dircolors
+{{ end -}}
+if [ -x "$_dircolors" ]; then
+    test -r ~/.dircolors && eval "$("$_dircolors" -b ~/.dircolors)" || eval "$("$_dircolors" -b)"
+{{- if eq .chezmoi.os "darwin" }}
+    # macOS support
     export LSCOLORS="ExgxDxGxGxDxdxHxHxHxEx"
     export CLICOLOR=1
+{{- end }}
 
     alias ls='ls --color=auto'
     alias grep='grep --color=auto'
     alias fgrep='fgrep --color=auto'
     alias egrep='egrep --color=auto'
     alias diff='diff --color=auto'
+{{- if eq .chezmoi.os "linux" }}
+    alias ip='ip --color=auto'
+{{- end }}
 
     export LESS_TERMCAP_mb=$'\E[1;31m'     # begin blink
     export LESS_TERMCAP_md=$'\E[1;36m'     # begin bold
@@ -181,19 +220,17 @@ if [ -x $HOMEBREW_PREFIX/bin/gdircolors ]; then
     zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
     zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 fi
+unset _dircolors
 
+{{ if eq .chezmoi.os "darwin" -}}
 # Node Version Manager
 export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
-
-# Include alias file (if present) containing aliases for ssh, etc.
-if [ -s "$HOME/.aliases" ]; then
-    source ~/.aliases
-fi
+[ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"  # This loads nvm
+[ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
+{{ end -}}
 
 # Set up fzf key bindings and fuzzy completion
-if [ -x $(command -v fzf) ]; then
+if command -v fzf >/dev/null 2>&1; then
     export FZF_DEFAULT_COMMAND='rg --files --hidden --glob "!.git"'
     export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
     export FZF_COLORS="bg+:-1,fg:gray,fg+:white,border:black,spinner:0,hl:yellow,header:blue,info:green,pointer:red,marker:blue,prompt:gray,hl+:red"
@@ -206,7 +243,19 @@ if [ -x $(command -v fzf) ]; then
     --marker ⇒"
     export FZF_ALT_C_OPTS="--preview 'tree -C {} | head -n 10'"
     export FZF_COMPLETION_DIR_COMMANDS="cd pushd rmdir tree ls"
+{{- if eq .chezmoi.os "darwin" }}
     source <(fzf --zsh)
+{{- else }}
+    # Fallback for older fzf versions that don't support --zsh
+    if fzf --zsh &>/dev/null; then
+        source <(fzf --zsh)
+    else
+        [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]] && \
+            source /usr/share/doc/fzf/examples/key-bindings.zsh
+        [[ -f /usr/share/doc/fzf/examples/completion.zsh ]] && \
+            source /usr/share/doc/fzf/examples/completion.zsh
+    fi
+{{- end }}
 fi
 
 # Setup zoxide
@@ -215,12 +264,27 @@ if [ -x $(command -v zoxide) ]; then
 fi
 
 # Starship Prompt
-# Only initialize if:
-# 1. starship command is available
-# 2. NOT running in Terminal.app
-# 3. NOT in a text console (tty)
+{{ if eq .chezmoi.os "darwin" -}}
+# macOS: skip Terminal.app and text consoles
 if command -v starship &> /dev/null && \
    [[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && \
    [[ -n "$TERM" && "$TERM" != "linux" ]]; then
     eval "$(starship init zsh)"
+fi
+{{ else -}}
+# Linux: skip text/serial consoles
+if command -v starship >/dev/null 2>&1; then
+  case "$(tty)" in
+    /dev/tty[0-9]*|/dev/ttyS*|/dev/ttyAMA*|/dev/hvc*)
+      ;;
+    *)
+      eval "$(starship init zsh)"
+      ;;
+  esac
+fi
+{{ end -}}
+
+# Include alias file (if present) containing aliases for ssh, etc.
+if [ -s "$HOME/.aliases" ]; then
+    source ~/.aliases
 fi

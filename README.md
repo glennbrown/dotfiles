@@ -6,7 +6,7 @@ Personal configuration files for macOS and Linux, managed with [chezmoi](https:/
 
 ### Shell
 
-- **Zsh** is the primary shell on macOS, **Bash** on Linux
+- **Zsh** is the primary shell
 - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) and [zsh-history-substring-search](https://github.com/zsh-users/zsh-history-substring-search) via Homebrew (macOS) or system packages (Linux)
 - [Starship](https://starship.rs) prompt with a custom Arch Gradient theme, skipped on Apple Terminal and text consoles
 - 50,000 line shared history with timestamps

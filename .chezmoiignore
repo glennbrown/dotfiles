@@ -8,12 +8,11 @@ CLAUDE.md
 LICENSE
 
 {{ if eq .chezmoi.os "linux" }}
-.zprofile
-.zshrc
-.claude
 .Brewfile
 .config/ghostty
 .config/zed
+bin/macos-laptop-defaults.sh
+bin/macos-server-defaults.sh
 {{ else if eq .chezmoi.os "darwin" }}
 .profile
 .bashrc
