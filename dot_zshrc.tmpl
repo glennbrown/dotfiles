@@ -259,8 +259,8 @@ if command -v fzf >/dev/null 2>&1; then
 fi
 
 # Setup zoxide
-if [ -x $(command -v zoxide) ]; then
-	eval "$(zoxide init zsh)"
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init zsh)"
 fi
 
 # Starship Prompt
