@@ -30,8 +30,7 @@ setopt sharehistory				# share history between sessions
 if [[ -S "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ]] && [[ -z "$SSH_CONNECTION" ]]; then
     SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
 fi
-{{- end }}
-
+{{ end }}
 # ZSH Prompt Git info
 # Load required modules
 autoload -Uz colors && colors
