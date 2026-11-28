@@ -24,8 +24,7 @@ setopt histexpiredupsfirst histignorespace histverify
 setopt histignoredups			# ignore consecutive dups in history
 setopt extendedhistory		# save timestamps in history
 setopt sharehistory				# share history between sessions
-
-{{ if eq .chezmoi.os "darwin" -}}
+{{ if eq .chezmoi.os "darwin" }}
 # 1Password SSH Agent
 # Only loads when connected via local session or screen sharing
 if [[ -S "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ]] && [[ -z "$SSH_CONNECTION" ]]; then
