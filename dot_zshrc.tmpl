@@ -80,8 +80,8 @@ case "$TERM" in
       ;;
 esac
 
-# Orbstack
 {{ if eq .chezmoi.os "darwin" -}}
+# Orbstack
 if [ -f $HOME/.orbstack/shell/init.zsh ]; then
   source $HOME/.orbstack/shell/init.zsh 2>/dev/null || :
 fi
@@ -89,11 +89,11 @@ fi
 
 # Plugins (antidote)
 if [ -f ~/.antidote/antidote.zsh ]; then
-    source ~/.antidote/antidote.zsh
-    antidote load
+  source ~/.antidote/antidote.zsh
+  antidote load
 
-    bindkey "^[[A" history-substring-search-up
-    bindkey "^[[B" history-substring-search-down
+  bindkey "^[[A" history-substring-search-up
+  bindkey "^[[B" history-substring-search-down
 fi
 
 # The following lines were added by compinstall
